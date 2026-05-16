@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f1117">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Spese">
+<title>Riepilogo Spese</title>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --border: #2e3349;
+    --accent: #4f8ef7;
+    --accent2: #7c3aed;
+    --green: #22d3a5;
+    --red: #f75555;
+    --yellow: #f7c355;
+    --text: #e8eaf0;
+    --text2: #8892b0;
+    --text3: #4a5280;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100dvh;
+    overflow-x: hidden;
+    padding-bottom: env(safe-area-inset-bottom, 20px);
+  }
+
+  /* ── HEADER ── */
+  .header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(15,17,23,0.92);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .header-logo {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .header-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .header-title { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
+  .header-sub { font-size: 11px; color: var(--text3); font-weight: 400; }
+
+  .header-actions { display: flex; gap: 8px; }
+  .icon-btn {
+    width: 38px; height: 38px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; color: var(--text2);
+    font-size: 18px; transition: all 0.15s;
+  }
+  .icon-btn:active { transform: scale(0.93); background: var(--border); }
+
+  /* ── TABS ── */
+  .tabs {
+    display: flex;
+    padding: 12px 16px 0;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex-shrink: 0;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 13px; font-weight: 500;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    color: var(--text2);
+    transition: all 0.18s;
+    white-space: nowrap;
+  }
+  .tab.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .tab:not(.active):hover { border-color: var(--border); color: var(--text); }
+
+  /* ── MAIN ── */
+  main { padding: 16px; max-width: 640px; margin: 0 auto; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 11px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 1px;
+    color: var(--text3);
+    margin-bottom: 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-title::before {
+    content: ''; width: 3px; height: 12px;
+    background: linear-gradient(var(--accent), var(--accent2));
+    border-radius: 2px;
+  }
+
+  /* ── FORM FIELDS ── */
+  .field { margin-bottom: 14px; }
+  label {
+    display: block;
+    font-size: 12px; font-weight: 500;
+    color: var(--text2);
+    margin-bottom: 6px;
+  }
+  .required::after { content: ' *'; color: var(--accent); }
+
+  input[type=text], input[type=date], input[type=number], textarea, select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    font-size: 15px;
+    padding: 12px 14px;
+    outline: none;
+    transition: border-color 0.15s;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  input[type=text]:focus, input[type=date]:focus,
+  input[type=number]:focus, textarea:focus, select:focus {
+    border-color: var(--accent);
+    background: #1e2235;
+  }
+  input[type=date]::-webkit-calendar-picker-indicator { filter: invert(0.6); }
+
+  /* Importo con segno */
+  .importo-wrap {
+    display: flex; gap: 8px;
+  }
+  .sign-btn {
+    flex-shrink: 0; width: 52px;
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text); font-size: 22px; font-weight: 700;
+    cursor: pointer; transition: all 0.15s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .sign-btn.negative { border-color: var(--red); color: var(--red); }
+  .sign-btn.positive { border-color: var(--green); color: var(--green); }
+
+  /* Chip selectors */
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip {
+    padding: 7px 13px;
+    border-radius: 20px;
+    font-size: 13px; font-weight: 500;
+    border: 1.5px solid var(--border);
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .chip.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .chip:active { transform: scale(0.94); }
+
+  /* Toggle */
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 4px 0;
+  }
+  .toggle-label { font-size: 14px; color: var(--text); font-weight: 500; }
+  .toggle-desc { font-size: 12px; color: var(--text3); margin-top: 2px; }
+  .toggle {
+    position: relative; width: 48px; height: 26px;
+  }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute; inset: 0;
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .slider::before {
+    content: '';
+    position: absolute;
+    width: 18px; height: 18px;
+    left: 3px; top: 2px;
+    background: var(--text3);
+    border-radius: 50%;
+    transition: all 0.2s;
+  }
+  input:checked + .slider { background: var(--accent); border-color: var(--accent); }
+  input:checked + .slider::before { transform: translateX(22px); background: #fff; }
+
+  /* ── BTN PRIMARY ── */
+  .btn-primary {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    border-radius: var(--radius);
+    color: #fff;
+    font-family: 'Sora', sans-serif;
+    font-size: 16px; font-weight: 700;
+    cursor: pointer;
+    letter-spacing: -0.2px;
+    transition: all 0.15s;
+    margin-top: 4px;
+  }
+  .btn-primary:active { transform: scale(0.97); filter: brightness(0.9); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .btn-secondary {
+    width: 100%;
+    padding: 13px;
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    font-size: 14px; font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-top: 8px;
+  }
+  .btn-secondary:active { transform: scale(0.97); }
+
+  /* ── RECENTI (lista spese da duplicare) ── */
+  .expense-row {
+    display: flex; align-items: center;
+    gap: 12px; padding: 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+  }
+  .expense-row:active { background: var(--border); transform: scale(0.98); }
+  .expense-row.selected { border-color: var(--accent); }
+
+  .expense-icon {
+    width: 40px; height: 40px; flex-shrink: 0;
+    background: var(--surface);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .expense-info { flex: 1; min-width: 0; }
+  .expense-desc {
+    font-size: 14px; font-weight: 600;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .expense-meta {
+    font-size: 11px; color: var(--text3); margin-top: 2px;
+  }
+  .expense-amount {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 15px; font-weight: 600;
+    flex-shrink: 0;
+  }
+  .expense-amount.neg { color: var(--red); }
+  .expense-amount.pos { color: var(--green); }
+
+  .badge {
+    display: inline-flex; align-items: center;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 11px; font-weight: 600;
+    background: var(--surface);
+    color: var(--text2);
+    border: 1px solid var(--border);
+  }
+
+  /* ── TOAST ── */
+  #toast {
+    position: fixed;
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 12px 20px;
+    font-size: 14px; font-weight: 600;
+    color: var(--text);
+    z-index: 9999;
+    white-space: nowrap;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    transition: transform 0.3s cubic-bezier(.34,1.56,.64,1);
+    display: flex; align-items: center; gap: 8px;
+  }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+  #toast.success { border-color: var(--green); }
+  #toast.error { border-color: var(--red); }
+
+  /* ── LOADER ── */
+  .spinner {
+    display: inline-block;
+    width: 18px; height: 18px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── AUTH SCREEN ── */
+  #auth-screen {
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    min-height: 100dvh;
+    padding: 40px 24px;
+    text-align: center;
+  }
+  .auth-logo {
+    width: 80px; height: 80px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 24px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 40px;
+    margin-bottom: 24px;
+    box-shadow: 0 20px 60px rgba(79,142,247,0.3);
+  }
+  .auth-title { font-size: 26px; font-weight: 700; margin-bottom: 8px; }
+  .auth-sub { font-size: 14px; color: var(--text2); margin-bottom: 32px; line-height: 1.5; }
+  .auth-note { font-size: 12px; color: var(--text3); margin-top: 16px; }
+
+  .google-btn {
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+    width: 100%; max-width: 320px;
+    padding: 16px 24px;
+    background: #fff;
+    border: none; border-radius: var(--radius);
+    color: #1f1f1f;
+    font-family: 'Sora', sans-serif;
+    font-size: 16px; font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+  .google-btn:active { transform: scale(0.97); }
+
+  /* ── EMPTY ── */
+  .empty {
+    text-align: center; padding: 40px 20px;
+    color: var(--text3);
+  }
+  .empty-icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-text { font-size: 14px; }
+
+  /* ── SEARCH BAR ── */
+  .search-wrap { position: relative; margin-bottom: 12px; }
+  .search-wrap input {
+    padding-left: 40px;
+    font-size: 14px;
+  }
+  .search-icon {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    color: var(--text3); font-size: 18px;
+    pointer-events: none;
+  }
+
+  /* ── SECTIONS ── */
+  .section-label {
+    font-size: 11px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 1px;
+    color: var(--text3);
+    padding: 4px 0 10px;
+  }
+
+  .divider {
+    height: 1px; background: var(--border);
+    margin: 16px 0;
+  }
+
+  /* ── SELECT personalizzato ── */
+  .select-wrap { position: relative; }
+  .select-wrap::after {
+    content: '▾';
+    position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+    color: var(--text3); pointer-events: none;
+    font-size: 14px;
+  }
+
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+
+  /* Ricorrenti badge select */
+  .ricorrenti-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ricorrenti-chip {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px; font-weight: 600;
+    border: 1.5px solid var(--border);
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .ricorrenti-chip.active {
+    background: var(--accent2);
+    border-color: var(--accent2);
+    color: #fff;
+  }
+
+  /* Stats mini */
+  .stats-row {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px; margin-bottom: 16px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    text-align: center;
+  }
+  .stat-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 15px; font-weight: 600;
+    margin-bottom: 3px;
+  }
+  .stat-label { font-size: 10px; color: var(--text3); font-weight: 500; }
+
+  /* Animazioni */
+  .fade-in { animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(8px);
+    display: flex; align-items: flex-end;
+    padding: 0;
+  }
+  .modal-overlay.hidden { display: none; }
+  .modal-sheet {
+    width: 100%; max-height: 80dvh;
+    background: var(--surface);
+    border-radius: 20px 20px 0 0;
+    border-top: 1px solid var(--border);
+    overflow-y: auto;
+    animation: slideUp 0.25s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .modal-handle {
+    width: 36px; height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin: 12px auto 16px;
+  }
+  .modal-title {
+    font-size: 17px; font-weight: 700;
+    padding: 0 20px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .modal-body { padding: 16px 20px; }
+</style>
+</head>
+<body>
+
+<!-- ── AUTH SCREEN ── -->
+<div id="auth-screen">
+  <div class="auth-logo">💶</div>
+  <h1 class="auth-title">Riepilogo Spese</h1>
+  <p class="auth-sub">Inserisci spese direttamente nel tuo<br>Google Sheet senza aprire il browser.</p>
+  <button class="google-btn" onclick="signIn()">
+    <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+    Accedi con Google
+  </button>
+  <p class="auth-note">🔒 Solo tu puoi accedere ai tuoi fogli.</p>
+</div>
+
+<!-- ── APP ── -->
+<div id="app" style="display:none">
+  <header class="header">
+    <div class="header-logo">
+      <div class="header-icon">💶</div>
+      <div>
+        <div class="header-title">Riepilogo Spese</div>
+        <div class="header-sub" id="user-email">Caricamento...</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div class="icon-btn" onclick="signOut()" title="Esci">🚪</div>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <div class="tab active" onclick="showTab('nuova')">✏️ Nuova</div>
+    <div class="tab" onclick="showTab('duplica')">📋 Duplica</div>
+    <div class="tab" onclick="showTab('lista')">📋 Lista</div>
+  </div>
+
+  <main id="tab-nuova" class="fade-in">
+
+    <!-- SEZIONE: Dettagli principali -->
+    <div class="card" style="margin-top:16px">
+      <div class="card-title">Dettagli spesa</div>
+
+      <div class="row-2">
+        <div class="field">
+          <label class="required">Data</label>
+          <input type="date" id="f-data">
+        </div>
+        <div class="field">
+          <label class="required">Importo</label>
+          <div class="importo-wrap">
+            <button class="sign-btn negative" id="sign-btn" onclick="toggleSign()">−</button>
+            <input type="number" id="f-importo" placeholder="0,00" step="0.01" min="0">
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="required">Descrizione</label>
+        <input type="text" id="f-descrizione" placeholder="Es. Supermercato Conad" autocomplete="off">
+      </div>
+
+      <div class="field">
+        <label>Descrizione dettaglio</label>
+        <input type="text" id="f-descrizione-det" placeholder="Note aggiuntive (opzionale)" autocomplete="off">
+      </div>
+    </div>
+
+    <!-- SEZIONE: Classificazione -->
+    <div class="card">
+      <div class="card-title">Classificazione</div>
+
+      <div class="field">
+        <label class="required">Categoria</label>
+        <div class="chips" id="chips-categoria"></div>
+      </div>
+
+      <div class="field" style="margin-top:14px">
+        <label>Gruppo</label>
+        <div class="chips" id="chips-gruppo"></div>
+      </div>
+
+      <div class="field" style="margin-top:14px">
+        <label class="required">Utente</label>
+        <div class="chips" id="chips-utente"></div>
+      </div>
+    </div>
+
+    <!-- SEZIONE: Conto -->
+    <div class="card">
+      <div class="card-title">Conto</div>
+      <div class="field">
+        <label class="required">Conto</label>
+        <div class="chips" id="chips-conto"></div>
+      </div>
+    </div>
+
+    <!-- SEZIONE: Opzioni avanzate -->
+    <div class="card">
+      <div class="card-title">Opzioni avanzate</div>
+
+      <div class="field">
+        <label>Ricorrente</label>
+        <div class="ricorrenti-chips" id="chips-ricorrenti"></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-label">Anticipato</div>
+          <div class="toggle-desc">Qualcuno ha anticipato la spesa</div>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="toggle-anticipato" onchange="toggleAnticipato()">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div id="anticipato-section" style="display:none; margin-top:14px">
+        <div class="field">
+          <label>Anticipato da</label>
+          <div class="chips" id="chips-anticipato"></div>
+        </div>
+        <div class="field" style="margin-top:12px">
+          <label>Valore anticipo (€)</label>
+          <input type="number" id="f-valore-anticipo" placeholder="0,00" step="0.01" min="0">
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-label">Curve Scontate</div>
+          <div class="toggle-desc">Valore e sconto Curve</div>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="toggle-curve" onchange="toggleCurve()">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div id="curve-section" style="display:none; margin-top:14px">
+        <div class="row-2">
+          <div class="field">
+            <label>Valore Curve (€)</label>
+            <input type="number" id="f-valore-curve" placeholder="0,00" step="0.01" min="0">
+          </div>
+          <div class="field">
+            <label>Scontato Curve</label>
+            <div class="select-wrap">
+              <select id="f-scontato-curve">
+                <option value="">—</option>
+                <option value="X">X</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AZIONI -->
+    <button class="btn-primary" id="btn-salva" onclick="salvaSpesa()">
+      💾 &nbsp;Salva spesa nel foglio
+    </button>
+    <button class="btn-secondary" onclick="resetForm()">🔄 &nbsp;Azzera</button>
+    <div style="height:20px"></div>
+  </main>
+
+  <main id="tab-duplica" style="display:none" class="fade-in">
+    <div style="margin-top:16px">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="search-duplica" placeholder="Cerca spesa da duplicare..." oninput="filtraSpese()">
+      </div>
+      <div class="section-label">Tocca una spesa per duplicarla</div>
+      <div id="lista-duplica">
+        <div class="empty">
+          <div class="empty-icon">⏳</div>
+          <div class="empty-text">Caricamento spese recenti...</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <main id="tab-lista" style="display:none" class="fade-in">
+    <div style="margin-top:16px">
+      <div class="stats-row" id="stats-row">
+        <div class="stat-card">
+          <div class="stat-value" id="stat-count">—</div>
+          <div class="stat-label">Spese totali</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" style="color:var(--red)" id="stat-uscite">—</div>
+          <div class="stat-label">Uscite mese</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" style="color:var(--green)" id="stat-entrate">—</div>
+          <div class="stat-label">Entrate mese</div>
+        </div>
+      </div>
+      <div class="section-label">Ultime spese inserite</div>
+      <div id="lista-recenti">
+        <div class="empty">
+          <div class="empty-icon">⏳</div>
+          <div class="empty-text">Caricamento...</div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ── MODAL DUPLICA ── -->
+<div class="modal-overlay hidden" id="modal-duplica" onclick="chiudiModal(event)">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">📋 Duplica spesa</div>
+    <div class="modal-body" id="modal-duplica-body"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// ════════════════════════════════════════
+// CONFIG
+// ════════════════════════════════════════
+const SHEET_ID = '1S6UHyq0eXAmCPwbanbirs8BAhyzX4-eY6UouKXK1QAA';
+const SHEET_NAME = 'Transizioni';
+// Scope OAuth necessari
+const SCOPES = 'https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.readonly';
+const CLIENT_ID = '__GOOGLE_CLIENT_ID__'; // Inserire il proprio Client ID OAuth
+
+// ════════════════════════════════════════
+// DATI FISSI (estratti dal foglio)
+// ════════════════════════════════════════
+const DATA = {
+  categorie: [
+    'Abbigliamento','Abbonamenti','Affitto','Banca','Benzina',
+    'Divertimenti/Svago','Medicinali','Parcheggio','Pasti','Regali',
+    'Salute','Software','Spesa','Tecnologia','Transizione tra conti','Varie'
+  ],
+  gruppi: [
+    'Casa Falciano','Casa Serravalle','Duster','Personale','Varie'
+  ],
+  utenti: ['Alan','Carlo','Comune','Nicola'],
+  conti: [
+    'Carta di credito BSI Carlo',
+    'Carta di credito Hype Carlo',
+    'Carta di credito Revolut Carlo',
+    'Conad Card',
+    'Coinbase',
+    'Conto BSI Carlo',
+    'Conto BSM Alan',
+    'Conto BSM casa',
+    'Conto BSM Nicola',
+    'Conto Mediolanum Carlo',
+    'Contanti',
+    'Contanti Comune',
+    'Satispay',
+    'Tamoil',
+  ],
+  ricorrenti: ['', 'X', '2X', '3X', '6X', '12X'],
+  anticipatoDa: ['Alan','Carlo','Nicola'],
+};
+
+// ════════════════════════════════════════
+// STATO
+// ════════════════════════════════════════
+let accessToken = null;
+let segno = -1; // -1 = negativo (uscita), +1 = positivo (entrata)
+let speseCaricate = [];
+
+// ════════════════════════════════════════
+// AUTH GOOGLE
+// ════════════════════════════════════════
+function signIn() {
+  // Usa Google Identity Services (GSI)
+  if (CLIENT_ID === '__GOOGLE_CLIENT_ID__') {
+    // MODALITÀ DEMO: non connessa a un foglio reale
+    showToast('⚠️ Configura il Client ID OAuth per connettere il foglio', 'error');
+    // Mostra l'app in modalità demo
+    document.getElementById('auth-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    document.getElementById('user-email').textContent = 'Modalità Demo';
+    initApp();
+    return;
+  }
+
+  const params = new URLSearchParams({
+    client_id: CLIENT_ID,
+    redirect_uri: window.location.href.split('?')[0],
+    response_type: 'token',
+    scope: SCOPES,
+    prompt: 'select_account',
+  });
+  window.location.href = `https://accounts.google.com/o/oauth2/v2/auth?${params}`;
+}
+
+function handleOAuthCallback() {
+  const hash = window.location.hash;
+  if (hash.includes('access_token')) {
+    const params = new URLSearchParams(hash.substring(1));
+    accessToken = params.get('access_token');
+    localStorage.setItem('gToken', accessToken);
+    window.history.replaceState({}, '', window.location.pathname);
+    showApp();
+  }
+}
+
+function checkStoredToken() {
+  const t = localStorage.getItem('gToken');
+  if (t) { accessToken = t; showApp(); }
+}
+
+function showApp() {
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  fetchUserInfo();
+  initApp();
+}
+
+async function fetchUserInfo() {
+  if (!accessToken) return;
+  try {
+    const r = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
+      headers: { Authorization: `Bearer ${accessToken}` }
+    });
+    const u = await r.json();
+    document.getElementById('user-email').textContent = u.email || 'Connesso';
+  } catch {}
+}
+
+function signOut() {
+  localStorage.removeItem('gToken');
+  accessToken = null;
+  document.getElementById('auth-screen').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+}
+
+// ════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════
+function initApp() {
+  buildChips('chips-categoria', DATA.categorie, 'categoria');
+  buildChips('chips-gruppo', DATA.gruppi, 'gruppo');
+  buildChips('chips-utente', DATA.utenti, 'utente', 'Carlo');
+  buildChips('chips-conto', DATA.conti, 'conto');
+  buildRicorrenti();
+  buildChips('chips-anticipato', DATA.anticipatoDa, 'anticipato');
+  setDefaultDate();
+
+  // Preload spese
+  if (accessToken) caricaSpese();
+}
+
+function setDefaultDate() {
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('f-data').value = today;
+}
+
+// ════════════════════════════════════════
+// CHIP BUILDER
+// ════════════════════════════════════════
+function buildChips(containerId, items, group, defaultVal = null) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = '';
+  items.forEach(item => {
+    const chip = document.createElement('div');
+    chip.className = 'chip' + (item === defaultVal ? ' active' : '');
+    chip.textContent = item || '—';
+    chip.dataset.value = item;
+    chip.dataset.group = group;
+    chip.addEventListener('click', () => {
+      container.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+    });
+    container.appendChild(chip);
+  });
+}
+
+function buildRicorrenti() {
+  const labels = {'': '—', 'X': '× 1', '2X': '× 2', '3X': '× 3', '6X': '× 6', '12X': '× 12'};
+  const container = document.getElementById('chips-ricorrenti');
+  container.innerHTML = '';
+  DATA.ricorrenti.forEach(val => {
+    const chip = document.createElement('div');
+    chip.className = 'ricorrenti-chip' + (val === '' ? ' active' : '');
+    chip.textContent = labels[val] || val;
+    chip.dataset.value = val;
+    chip.addEventListener('click', () => {
+      container.querySelectorAll('.ricorrenti-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+    });
+    container.appendChild(chip);
+  });
+}
+
+function getChipValue(containerId) {
+  const active = document.querySelector(`#${containerId} .chip.active, #${containerId} .ricorrenti-chip.active`);
+  return active ? active.dataset.value : '';
+}
+
+// ════════════════════════════════════════
+// SEGNO IMPORTO
+// ════════════════════════════════════════
+function toggleSign() {
+  segno *= -1;
+  const btn = document.getElementById('sign-btn');
+  if (segno < 0) { btn.textContent = '−'; btn.className = 'sign-btn negative'; }
+  else { btn.textContent = '+'; btn.className = 'sign-btn positive'; }
+}
+
+// ════════════════════════════════════════
+// TOGGLE SEZIONI
+// ════════════════════════════════════════
+function toggleAnticipato() {
+  const show = document.getElementById('toggle-anticipato').checked;
+  document.getElementById('anticipato-section').style.display = show ? 'block' : 'none';
+}
+
+function toggleCurve() {
+  const show = document.getElementById('toggle-curve').checked;
+  document.getElementById('curve-section').style.display = show ? 'block' : 'none';
+}
+
+// ════════════════════════════════════════
+// TABS
+// ════════════════════════════════════════
+function showTab(name) {
+  document.querySelectorAll('.tab').forEach((t, i) => {
+    t.classList.toggle('active', ['nuova','duplica','lista'][i] === name);
+  });
+  ['nuova','duplica','lista'].forEach(n => {
+    const el = document.getElementById(`tab-${n}`);
+    if (el) el.style.display = n === name ? 'block' : 'none';
+  });
+  if (name === 'duplica' || name === 'lista') {
+    if (accessToken && speseCaricate.length === 0) caricaSpese();
+    if (speseCaricate.length > 0) { renderDuplica(); renderLista(); }
+  }
+}
+
+// ════════════════════════════════════════
+// API SHEETS
+// ════════════════════════════════════════
+async function sheetsGet(range) {
+  const url = `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${encodeURIComponent(range)}`;
+  const r = await fetch(url, { headers: { Authorization: `Bearer ${accessToken}` } });
+  if (!r.ok) throw new Error(`Sheets API: ${r.status}`);
+  return r.json();
+}
+
+async function sheetsAppend(values) {
+  const url = `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${encodeURIComponent(SHEET_NAME)}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`;
+  const r = await fetch(url, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ values })
+  });
+  if (!r.ok) throw new Error(`Sheets API append: ${r.status}`);
+  return r.json();
+}
+
+async function caricaSpese() {
+  if (!accessToken) return;
+  try {
+    const data = await sheetsGet(`${SHEET_NAME}!A2:M500`);
+    if (data.values) {
+      speseCaricate = data.values
+        .filter(r => r[0] && r[1]) // deve avere data e descrizione
+        .reverse()
+        .slice(0, 100); // ultime 100
+      renderDuplica();
+      renderLista();
+      aggiornaStats();
+    }
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+// ════════════════════════════════════════
+// SALVA SPESA
+// ════════════════════════════════════════
+async function salvaSpesa() {
+  const data = document.getElementById('f-data').value;
+  const desc = document.getElementById('f-descrizione').value.trim();
+  const importoRaw = parseFloat(document.getElementById('f-importo').value);
+
+  if (!data) { showToast('⚠️ Inserisci la data', 'error'); return; }
+  if (!desc) { showToast('⚠️ Inserisci una descrizione', 'error'); return; }
+  if (isNaN(importoRaw) || importoRaw <= 0) { showToast('⚠️ Importo non valido', 'error'); return; }
+
+  const importo = segno * importoRaw;
+  const importoStr = `€ ${importo.toFixed(2).replace('.', ',')}`;
+
+  const row = buildRow({
+    data: formatDate(data),
+    descrizione: desc,
+    descrizioneDet: document.getElementById('f-descrizione-det').value.trim(),
+    importo: importoStr,
+    categoria: getChipValue('chips-categoria'),
+    gruppo: getChipValue('chips-gruppo'),
+    utente: getChipValue('chips-utente'),
+    conto: getChipValue('chips-conto'),
+    ricorrenti: getChipValue('chips-ricorrenti'),
+    anticipatoDa: document.getElementById('toggle-anticipato').checked ? getChipValue('chips-anticipato') : '',
+    valoreAnticipo: document.getElementById('toggle-anticipato').checked
+      ? fmtEuro(document.getElementById('f-valore-anticipo').value) : '',
+    valoreCurve: document.getElementById('toggle-curve').checked
+      ? fmtEuro(document.getElementById('f-valore-curve').value) : '',
+    scontatoCurve: document.getElementById('toggle-curve').checked
+      ? document.getElementById('f-scontato-curve').value : '',
+  });
+
+  const btn = document.getElementById('btn-salva');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> &nbsp;Salvataggio...';
+
+  try {
+    if (accessToken && accessToken !== 'demo') {
+      await sheetsAppend([row]);
+      speseCaricate.unshift(row);
+    }
+    showToast('✅ Spesa salvata!', 'success');
+    setTimeout(resetForm, 400);
+  } catch (e) {
+    console.error(e);
+    if (e.message.includes('401')) {
+      localStorage.removeItem('gToken');
+      showToast('🔐 Sessione scaduta, accedi di nuovo', 'error');
+      setTimeout(() => { accessToken = null; document.getElementById('auth-screen').style.display='flex'; document.getElementById('app').style.display='none'; }, 1500);
+    } else {
+      showToast('❌ Errore: ' + e.message, 'error');
+    }
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '💾 &nbsp;Salva spesa nel foglio';
+  }
+}
+
+function buildRow(f) {
+  return [
+    f.data, f.descrizione, f.descrizioneDet, f.importo,
+    f.categoria, f.gruppo, f.utente, f.conto,
+    f.ricorrenti, f.anticipatoDa, f.valoreAnticipo,
+    f.valoreCurve, f.scontatoCurve
+  ];
+}
+
+function fmtEuro(val) {
+  const n = parseFloat(val);
+  if (isNaN(n) || n === 0) return '';
+  return `€ ${n.toFixed(2).replace('.', ',')}`;
+}
+
+function formatDate(iso) {
+  const [y, m, d] = iso.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+// ════════════════════════════════════════
+// RESET
+// ════════════════════════════════════════
+function resetForm() {
+  setDefaultDate();
+  document.getElementById('f-descrizione').value = '';
+  document.getElementById('f-descrizione-det').value = '';
+  document.getElementById('f-importo').value = '';
+  document.getElementById('f-valore-anticipo').value = '';
+  document.getElementById('f-valore-curve').value = '';
+  document.getElementById('f-scontato-curve').value = '';
+  document.getElementById('toggle-anticipato').checked = false;
+  document.getElementById('toggle-curve').checked = false;
+  document.getElementById('anticipato-section').style.display = 'none';
+  document.getElementById('curve-section').style.display = 'none';
+  segno = -1;
+  document.getElementById('sign-btn').textContent = '−';
+  document.getElementById('sign-btn').className = 'sign-btn negative';
+  // Reset chips al default
+  buildChips('chips-utente', DATA.utenti, 'utente', 'Carlo');
+  document.querySelectorAll('.chips .chip').forEach(c => {
+    if (c.closest('#chips-utente')) return;
+    c.classList.remove('active');
+  });
+  document.querySelectorAll('.ricorrenti-chip').forEach((c, i) => c.classList.toggle('active', i === 0));
+}
+
+// ════════════════════════════════════════
+// LISTA & DUPLICA
+// ════════════════════════════════════════
+function categoriaEmoji(cat) {
+  const map = {
+    'Spesa':'🛒','Pasti':'🍽️','Benzina':'⛽','Abbigliamento':'👕',
+    'Salute':'💊','Medicinali':'💊','Abbonamenti':'📱','Tecnologia':'💻',
+    'Divertimenti/Svago':'🎉','Parcheggio':'🅿️','Regali':'🎁',
+    'Affitto':'🏠','Banca':'🏦','Software':'📲','Transizione tra conti':'↔️'
+  };
+  return map[cat] || '💶';
+}
+
+function renderLista() {
+  const container = document.getElementById('lista-recenti');
+  if (!speseCaricate.length) {
+    container.innerHTML = '<div class="empty"><div class="empty-icon">📭</div><div class="empty-text">Nessuna spesa trovata</div></div>';
+    return;
+  }
+  container.innerHTML = speseCaricate.slice(0, 30).map((r, i) => rowHTML(r, i, false)).join('');
+}
+
+function renderDuplica() {
+  filtraSpese();
+}
+
+function filtraSpese() {
+  const q = document.getElementById('search-duplica').value.toLowerCase();
+  const filtered = speseCaricate.filter(r =>
+    !q || (r[1] || '').toLowerCase().includes(q) || (r[4] || '').toLowerCase().includes(q)
+  );
+  const container = document.getElementById('lista-duplica');
+  if (!filtered.length) {
+    container.innerHTML = '<div class="empty"><div class="empty-icon">🔍</div><div class="empty-text">Nessun risultato</div></div>';
+    return;
+  }
+  container.innerHTML = filtered.slice(0, 50).map((r, i) => rowHTML(r, i, true)).join('');
+}
+
+function rowHTML(r, i, dup) {
+  const importoStr = r[3] || '';
+  const isNeg = importoStr.includes('-');
+  const amtClass = isNeg ? 'neg' : 'pos';
+  const amtDisplay = importoStr.replace('€ ', '€').replace('€ -', '-€').replace('€-', '-€');
+  return `<div class="expense-row" onclick="${dup ? `apriDuplica(${i})` : ''}">
+    <div class="expense-icon">${categoriaEmoji(r[4])}</div>
+    <div class="expense-info">
+      <div class="expense-desc">${escHtml(r[1] || '')}</div>
+      <div class="expense-meta">${r[0] || ''} · ${escHtml(r[4] || '')} · ${escHtml(r[6] || '')}</div>
+    </div>
+    <div class="expense-amount ${amtClass}">${escHtml(amtDisplay)}</div>
+  </div>`;
+}
+
+function apriDuplica(idx) {
+  const q = document.getElementById('search-duplica').value.toLowerCase();
+  const filtered = speseCaricate.filter(r =>
+    !q || (r[1] || '').toLowerCase().includes(q) || (r[4] || '').toLowerCase().includes(q)
+  );
+  const r = filtered[idx];
+  if (!r) return;
+
+  const modal = document.getElementById('modal-duplica');
+  const body = document.getElementById('modal-duplica-body');
+
+  body.innerHTML = `
+    <div style="margin-bottom:16px">
+      ${rowHTML(r, 0, false)}
+    </div>
+    <div class="field">
+      <label>Data (nuova)</label>
+      <input type="date" id="dup-data" value="${todayISO()}">
+    </div>
+    <div class="field">
+      <label>Importo (opzionale, lascia vuoto per mantenere)</label>
+      <div class="importo-wrap">
+        <button class="sign-btn negative" id="dup-sign" onclick="toggleDupSign()">−</button>
+        <input type="number" id="dup-importo" placeholder="Lascia vuoto per mantenere" step="0.01" min="0">
+      </div>
+    </div>
+    <button class="btn-primary" style="margin-top:12px" onclick="salvaDuplica(${JSON.stringify(r).split('"').join("'")})">
+      📋 &nbsp;Duplica nel foglio
+    </button>
+    <button class="btn-secondary" onclick="chiudiModal()">Annulla</button>
+    <div style="height:16px"></div>
+  `;
+
+  modal.classList.remove('hidden');
+}
+
+let dupSegno = -1;
+function toggleDupSign() {
+  dupSegno *= -1;
+  const btn = document.getElementById('dup-sign');
+  if (dupSegno < 0) { btn.textContent = '−'; btn.className = 'sign-btn negative'; }
+  else { btn.textContent = '+'; btn.className = 'sign-btn positive'; }
+}
+
+async function salvaDuplica(rStr) {
+  // rStr è già un array (passato come JSON stringato)
+  let r;
+  try { r = JSON.parse(rStr.replace(/'/g, '"')); } catch { r = rStr; }
+  if (!Array.isArray(r)) return;
+
+  const data = document.getElementById('dup-data').value;
+  const importoRaw = parseFloat(document.getElementById('dup-importo').value);
+
+  const newRow = [...r];
+  newRow[0] = formatDate(data);
+  if (!isNaN(importoRaw) && importoRaw > 0) {
+    newRow[3] = `€ ${(dupSegno * importoRaw).toFixed(2).replace('.', ',')}`;
+  }
+
+  try {
+    if (accessToken && accessToken !== 'demo') {
+      await sheetsAppend([newRow]);
+    }
+    speseCaricate.unshift(newRow);
+    chiudiModal();
+    showToast('✅ Spesa duplicata!', 'success');
+  } catch (e) {
+    showToast('❌ ' + e.message, 'error');
+  }
+}
+
+function chiudiModal(event) {
+  if (event && event.target !== document.getElementById('modal-duplica')) return;
+  document.getElementById('modal-duplica').classList.add('hidden');
+}
+
+function aggiornaStats() {
+  document.getElementById('stat-count').textContent = speseCaricate.length;
+  const now = new Date();
+  const mm = now.getMonth() + 1;
+  const yy = now.getFullYear();
+
+  let uscite = 0, entrate = 0;
+  speseCaricate.forEach(r => {
+    const d = r[0] || '';
+    const parts = d.split('/');
+    if (parts.length === 3 && parseInt(parts[1]) === mm && parseInt(parts[2]) === yy) {
+      const val = parseFloat((r[3] || '').replace('€', '').replace(/\./g, '').replace(',', '.').trim());
+      if (!isNaN(val)) { if (val < 0) uscite += Math.abs(val); else entrate += val; }
+    }
+  });
+  document.getElementById('stat-uscite').textContent = `€${uscite.toFixed(0)}`;
+  document.getElementById('stat-entrate').textContent = `€${entrate.toFixed(0)}`;
+}
+
+// ════════════════════════════════════════
+// UTILS
+// ════════════════════════════════════════
+function todayISO() { return new Date().toISOString().split('T')[0]; }
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+let toastTimer;
+function showToast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = type ? `show ${type}` : 'show';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = type; }, 3000);
+}
+
+// ════════════════════════════════════════
+// BOOT
+// ════════════════════════════════════════
+handleOAuthCallback();
+checkStoredToken();
+</script>
+</body>
+</html>
